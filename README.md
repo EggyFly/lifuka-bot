@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/lifuka.png" alt="丽芙卡 grokbot-like avatar" width="150" />
+<img src="./assets/banner.png" alt="banner" />
 
 # 🐱 丽芙卡 bot // lifuka-bot 🐱
 
