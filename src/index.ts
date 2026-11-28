@@ -1,14 +1,17 @@
 import { Context, h, Schema } from 'koishi'
-import { do_resolve } from "./notice";
 import { readFileSync } from 'fs';
 import "@koishijs/plugin-server";
+import "koishi-plugin-puppeteer";
 import { join as pathJoin } from 'path';
 import mime from "mime";
+import { do_resolve } from "./notice";
+import { getNoticeRenderSource } from "./render";
+import { render_task } from "./state";
 
 const plugin_root = import.meta.dirname || __dirname; // 在koishi日志看到这条不用管
 
 export const name = 'lifuka-bot';
-export const inject = ["server"];
+export const inject = ["server", "puppeteer"];
 
 export interface Config {
     notice_url: string
@@ -19,12 +22,12 @@ export const Config: Schema<Config> = Schema.object({
 })
 
 export function apply(ctx: Context, config: Config){
-    // assets server
-    ctx.server.get(/^\/lfkbot-assets\/(.*)/, async (router, next) => {
+    // server
+    ctx.server.get(/^\/lfkbot-assets\/(.*)/, async (router) => {
         const throwErr = (code: number, msg: string) => {
             router.status = code;
             router.body = JSON.stringify({ code, msg });
-        }; // @koishijs/plugin-server（准确来说是@cordisjs/plugin-server）的server非404报错，干脆全404（
+        };
         const assets_dir_prefix = pathJoin(plugin_root, "..", "assets");
         const url = router.request.url.replace("/lfkbot-assets", "");
         if (url == "/debug") {
@@ -46,7 +49,41 @@ export function apply(ctx: Context, config: Config){
             }
         }
     });
+    ctx.server.get("/lfkbot-render", (router) => {
+        const taskid = router.query["task"]?.toString();
+        if (!taskid) {
+            router.status = 400;
+            router.body = "no task given";
+        } else {
+            const task_html = render_task.fetch(taskid);
+            if (task_html) {
+                router.type = "text/html";
+                router.body = task_html;
+            } else {
+                router.status = 404;
+                router.body = "task not found";
+            }
+        }
+    })
+
     ctx.command("notice").action(async (_) => {
-        return h("quote", { id: _.session?.messageId }) + JSON.stringify(do_resolve(await (await fetch(config.notice_url)).json()))
+        _.session?.send(h("quote", { id: _.session?.messageId }) + "丽芙卡正在寻找群公告，稍等一下哦~")
+        // TODO: error handler
+        const notice_obj = do_resolve(await (await fetch(config.notice_url)).json());
+        const rtask = render_task.push(getNoticeRenderSource(notice_obj), "lfk-notice");
+        const rpage = await ctx.puppeteer.page();
+	await rpage.setViewport({ width: 1920, height: 1080 });
+        await rpage.goto(ctx.server.selfUrl + "/lfkbot-render?task=" + rtask, { waitUntil: "networkidle0" });
+	// wait ready
+	await rpage.evaluate(async () => {
+            await document.fonts.ready;
+	});
+	await new Promise(r => setTimeout(r, 1000));
+	const page_height = await rpage.evaluate(() => document.documentElement.scrollHeight);
+	await new Promise(r => setTimeout(r, 1000));
+	await rpage.setViewport({ width: 1920, height: page_height });
+        const notice_image = await rpage.screenshot();
+        await rpage.close();
+        return h("quote", { id: _.session?.messageId }) + h.image(notice_image, "image/png").toString();
     });
 }

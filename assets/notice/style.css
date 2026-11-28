@@ -1,0 +1,143 @@
+:root {
+    --notice-container-radius: 32px;
+    --content-max-width: calc(100vw - 160px - 160px - 15px)
+}
+
+@font-face {
+    font-family: NoticeTitle;
+    src: url(/lfkbot-assets/font/hkxzyt_w9_gb.ttf);
+}
+
+@font-face {
+    font-family: U5Font;
+    src: url(/lfkbot-assets/font/huawenyuanti-bold-2.ttf);
+}
+
+body {
+    background-image: url(/lfkbot-assets/lifuka_ui_tile_v2.png);
+    font-family: U5Font;
+    margin: 0;
+}
+
+.container {
+    margin: 100px 80px;
+    margin-bottom: 0;
+}
+
+.notice-body {
+    min-height: 100vh;
+    border-bottom-left-radius: var(--notice-container-radius);
+    border-bottom-right-radius: var(--notice-container-radius);
+    display: flex;
+}
+
+.notice-body-bg {
+    position: relative;
+    opacity: 0.85;
+    background: #ffffff;
+    z-index: -1;
+    flex: 1;
+    width: var(--content-max-width);
+    border-bottom-left-radius: var(--notice-container-radius);
+    border-bottom-right-radius: var(--notice-container-radius);
+}
+.notice-body-container {
+    position: absolute;
+    margin: 50px 80px;
+    max-width: var(--content-max-width);
+    font-size: 34px;
+    line-height: 42px;
+}
+
+.notice-header {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    background: #ffb6c1;
+    height: 120px;
+    top: 0;
+    border-top-left-radius: var(--notice-container-radius);
+    border-top-right-radius: var(--notice-container-radius);
+}
+
+.notice-lticon {
+    display: block;
+    position: absolute;
+    z-index: 2333;
+    transform: rotate(23.5deg);
+    top: -100px;
+    left: -100px;
+}
+
+.notice-title {
+    color: #ffffff;
+    -webkit-text-stroke: 14px #ffa3b1;
+    paint-order: stroke fill;
+    font-family: NoticeTitle;
+    font-size: 64px;
+}
+
+.notice-sub-title {
+    background-image: url(/lfkbot-assets/notice/img/img_activity_pic_5.png); /* fallback url - 实际环境这里可覆盖 */
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    width: var(--content-max-width);
+    height: calc(var(--content-max-width) / 1226 * 142);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    margin-top: 60px;
+}
+
+.notice-sub-title-text {
+    font-family: NoticeTitle;
+    font-size: 64px;
+    color: #ef5a09;
+    -webkit-text-stroke: 10px #ffffff;
+    paint-order: stroke fill;
+}
+
+.notice-sub-detail-title {
+    background-image: url(/lfkbot-assets/notice/img/img_title_bg.png);
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    width: calc(var(--content-max-width) / 1226 * 1012);
+    height: calc(var(--content-max-width) / 1226 * 76);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-top: 40px;
+    margin-bottom: 20px;
+}
+
+.notice-sub-detail-title-text {
+    color: #ffffff;
+    -webkit-text-stroke: 10px #ff6825;
+    paint-order: stroke fill;
+    margin-left: 35px;
+    margin-top: 8px;
+    font-size: 36px;
+}
+
+.notice-sub-title + .notice-sub-detail-title {
+    margin-top: 20px;
+}
+
+.footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-direction: row;
+    height: 80px;
+    color: #8f8f8f;
+    font-size: 24px;
+}

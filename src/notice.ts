@@ -7,9 +7,9 @@ interface U5RawNotice { // update服务器公告格式
     title_bg_path?: string
 }
 
-interface U5NoticeText {
+export interface U5NoticeText {
     content: string[],
-    colors: string[] | null
+    colors: string[]
 }
 
 interface IU5NDetailItem {    // 单个更新板块中的小内容
@@ -24,7 +24,7 @@ interface IU5NSubItem {       // 更新板块
     details: IU5NDetailItem[] // 小内容
 }
 
-interface IU5Notice {         // 蛋仔公告主体
+export interface IU5Notice {         // 蛋仔公告主体
     title: string,            // 标题（“10月23日不停服更新”这种）
     header: U5NoticeText,     // 头部内容（“我们已于……”这种）
     sub: IU5NSubItem[]        // 各个更新板块（玩法更新、活动更新……）
@@ -73,7 +73,7 @@ export function do_resolve(u5_raw: U5RawNotice[]) {
         // real content
         let details: IU5NDetailItem[] = [];
         for (let j = 0; j < rawitem.content.length; j += 2) {
-            const splited_subject = rawitem.content[j].split("#image#");
+            const splited_subject = rawitem.content[j].replace("<", "&lt;").replace(">", "&gt;").split("#image#");
             details.push({
                 title: splited_subject[0],
                 title_bg: splited_subject[1],
@@ -82,7 +82,7 @@ export function do_resolve(u5_raw: U5RawNotice[]) {
         }
         ret.sub.push(new U5NSubItem({
             title: rawitem.title,
-            title_bg: rawitem.title_bg_path || "gui2/background/notice/img_lfkbot_placeholder.png",
+            title_bg: rawitem.title_bg_path || "gui2/background/notice/img_activity_pic_5.png",
             details
         }))
     }
